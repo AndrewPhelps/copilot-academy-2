@@ -264,7 +264,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
         className="w-full"
       >
         {/* Main content area */}
-        <div className="w-full bg-black/75 relative border border-b-0 border-yellow p-12">
+        <div className="w-full bg-black/75 relative border border-b-0 border-yellow p-12 min-h-[480px]">
           {/* Corner decorations - top */}
           <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
           <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
