@@ -1,0 +1,180 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import VideoBackground from './VideoBackground';
+import MissionTimeline from './MissionTimeline';
+import Registration from './Registration';
+import Challenge from './Challenge';
+import Results from './Results';
+import Celebration from './Celebration';
+import { assignments } from '@/lib/assignments';
+
+export type AppState =
+  | 'registration'
+  | 'challenge-1'
+  | 'challenge-2'
+  | 'challenge-3'
+  | 'challenge-4'
+  | 'challenge-5'
+  | 'challenge-6'
+  | 'results';
+
+export interface TeamData {
+  teamName: string;
+  members: string[];
+}
+
+export interface SessionData {
+  team: TeamData | null;
+  startTime: number | null;
+  completionTimes: Record<number, number>;
+  endTime: number | null;
+}
+
+export default function App() {
+  const [state, setState] = useState<AppState>('registration');
+  const [session, setSession] = useState<SessionData>({
+    team: null,
+    startTime: null,
+    completionTimes: {},
+    endTime: null,
+  });
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [isBigCelebration, setIsBigCelebration] = useState(false);
+
+  // Get current challenge number (0 for registration, 7 for results)
+  const getCurrentChallengeNumber = useCallback((): number => {
+    if (state === 'registration') return 0;
+    if (state === 'results') return 7;
+    return parseInt(state.split('-')[1]);
+  }, [state]);
+
+  // Get video index based on current state (0, 1, or 2 for 3 videos)
+  const getVideoIndex = useCallback((): number => {
+    const challengeNum = getCurrentChallengeNumber();
+    if (challengeNum <= 2) return 0;
+    if (challengeNum <= 4) return 1;
+    return 2;
+  }, [getCurrentChallengeNumber]);
+
+  // Handle registration completion
+  const handleRegistrationComplete = useCallback((teamData: TeamData) => {
+    setSession({
+      team: teamData,
+      startTime: Date.now(),
+      completionTimes: {},
+      endTime: null,
+    });
+    setState('challenge-1');
+  }, []);
+
+  // Handle challenge completion
+  const handleChallengeComplete = useCallback((challengeNumber: number) => {
+    // Record completion time
+    setSession(prev => ({
+      ...prev,
+      completionTimes: {
+        ...prev.completionTimes,
+        [challengeNumber]: Date.now(),
+      },
+    }));
+
+    // Show celebration
+    const isLastChallenge = challengeNumber === 6;
+    setIsBigCelebration(isLastChallenge);
+    setShowCelebration(true);
+
+    // After celebration, move to next state
+    setTimeout(() => {
+      setShowCelebration(false);
+      if (isLastChallenge) {
+        setSession(prev => ({ ...prev, endTime: Date.now() }));
+        setState('results');
+      } else {
+        setState(`challenge-${challengeNumber + 1}` as AppState);
+      }
+    }, isLastChallenge ? 2500 : 1500);
+  }, []);
+
+  // Handle restart
+  const handleRestart = useCallback(() => {
+    setSession({
+      team: null,
+      startTime: null,
+      completionTimes: {},
+      endTime: null,
+    });
+    setState('registration');
+  }, []);
+
+  // Get current assignment data
+  const getCurrentAssignment = useCallback(() => {
+    const num = getCurrentChallengeNumber();
+    if (num >= 1 && num <= 6) {
+      return assignments[num - 1];
+    }
+    return null;
+  }, [getCurrentChallengeNumber]);
+
+  // Calculate total time
+  const getTotalTime = useCallback((): string => {
+    if (!session.startTime || !session.endTime) return '0:00';
+    const diff = session.endTime - session.startTime;
+    const minutes = Math.floor(diff / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }, [session.startTime, session.endTime]);
+
+  const currentChallenge = getCurrentChallengeNumber();
+  const isInChallenges = currentChallenge >= 1 && currentChallenge <= 6;
+
+  return (
+    <div className="relative min-h-screen">
+      {/* Video Background */}
+      <VideoBackground activeIndex={getVideoIndex()} />
+
+      {/* Mission Timeline - only show during challenges */}
+      <AnimatePresence>
+        {isInChallenges && (
+          <MissionTimeline
+            currentChallenge={currentChallenge}
+            completedChallenges={Object.keys(session.completionTimes).map(Number)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Main Content */}
+      <main className={`relative z-10 min-h-screen flex items-center justify-center ${isInChallenges ? 'pt-20' : ''}`}>
+        <AnimatePresence mode="wait">
+          {state === 'registration' && (
+            <Registration
+              key="registration"
+              onComplete={handleRegistrationComplete}
+            />
+          )}
+
+          {isInChallenges && (
+            <Challenge
+              key={state}
+              assignment={getCurrentAssignment()!}
+              onComplete={handleChallengeComplete}
+            />
+          )}
+
+          {state === 'results' && (
+            <Results
+              key="results"
+              team={session.team!}
+              totalTime={getTotalTime()}
+              onRestart={handleRestart}
+            />
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Celebration overlay */}
+      <Celebration show={showCelebration} isBig={isBigCelebration} />
+    </div>
+  );
+}
