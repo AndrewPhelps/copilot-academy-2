@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import VideoBackground from './VideoBackground';
 import MissionTimeline from './MissionTimeline';
+import Splash from './Splash';
 import Registration from './Registration';
 import Challenge from './Challenge';
 import Results from './Results';
@@ -11,6 +12,7 @@ import Celebration from './Celebration';
 import { assignments } from '@/lib/assignments';
 
 export type AppState =
+  | 'splash'
   | 'registration'
   | 'challenge-1'
   | 'challenge-2'
@@ -33,7 +35,7 @@ export interface SessionData {
 }
 
 export default function App() {
-  const [state, setState] = useState<AppState>('registration');
+  const [state, setState] = useState<AppState>('splash');
   const [session, setSession] = useState<SessionData>({
     team: null,
     startTime: null,
@@ -43,20 +45,17 @@ export default function App() {
   const [showCelebration, setShowCelebration] = useState(false);
   const [isBigCelebration, setIsBigCelebration] = useState(false);
 
-  // Get current challenge number (0 for registration, 7 for results)
+  // Get current challenge number (0 for registration/splash, 7 for results)
   const getCurrentChallengeNumber = useCallback((): number => {
-    if (state === 'registration') return 0;
+    if (state === 'splash' || state === 'registration') return 0;
     if (state === 'results') return 7;
     return parseInt(state.split('-')[1]);
   }, [state]);
 
-  // Get video index based on current state (0, 1, or 2 for 3 videos)
-  const getVideoIndex = useCallback((): number => {
-    const challengeNum = getCurrentChallengeNumber();
-    if (challengeNum <= 2) return 0;
-    if (challengeNum <= 4) return 1;
-    return 2;
-  }, [getCurrentChallengeNumber]);
+  // Handle splash continue
+  const handleSplashContinue = useCallback(() => {
+    setState('registration');
+  }, []);
 
   // Handle registration completion
   const handleRegistrationComplete = useCallback((teamData: TeamData) => {
@@ -105,7 +104,7 @@ export default function App() {
       completionTimes: {},
       endTime: null,
     });
-    setState('registration');
+    setState('splash');
   }, []);
 
   // Get current assignment data
@@ -131,8 +130,18 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Video Background */}
-      <VideoBackground activeIndex={getVideoIndex()} />
+      {/* Video Background - cycles through all videos continuously */}
+      <VideoBackground />
+
+      {/* Giant background text for splash - rendered here so it's behind overlay (z-index 0) */}
+      <AnimatePresence>
+        {state === 'splash' && (
+          <div className="splash-bg-text" aria-hidden="true">
+            <div className="splash-bg-text-line">COPILOT</div>
+            <div className="splash-bg-text-line">ACADEMY</div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Mission Timeline - only show during challenges */}
       <AnimatePresence>
@@ -147,6 +156,13 @@ export default function App() {
       {/* Main Content */}
       <main className={`relative z-10 min-h-screen flex items-center justify-center ${isInChallenges ? 'pt-20' : ''}`}>
         <AnimatePresence mode="wait">
+          {state === 'splash' && (
+            <Splash
+              key="splash"
+              onContinue={handleSplashContinue}
+            />
+          )}
+
           {state === 'registration' && (
             <Registration
               key="registration"

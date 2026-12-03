@@ -158,14 +158,12 @@ export default function Results({ team, totalTime, onRestart }: ResultsProps) {
 
       {/* Restart button */}
       <motion.div variants={itemVariants} className="mt-8">
-        <motion.button
+        <button
           onClick={onRestart}
           className="btn-yellow px-8"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
         >
           START NEW MISSION
-        </motion.button>
+        </button>
       </motion.div>
 
       {/* Footer */}

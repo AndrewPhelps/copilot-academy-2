@@ -1,54 +1,62 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useRef, useCallback } from 'react';
 
-interface VideoBackgroundProps {
-  activeIndex: number;
-}
+// Cloudinary base URLs with optimization transformations:
+// - w_1280: max width 1280px
+// - q_auto:low: low quality (fine for backgrounds)
+// - f_auto: auto format (WebM where supported)
+// - br_1500k: max 1.5 Mbps bitrate
+const CLOUDINARY_TRANSFORMS = 'w_1280,q_auto:low,f_auto,br_1500k';
 
-// Video sources - we'll use placeholder paths for now
-// These should be replaced with actual royalty-free space videos
 const videos = [
-  '/videos/space-1.mp4',
-  '/videos/space-2.mp4',
-  '/videos/space-3.mp4',
+  // Space station orbiting earth
+  `https://res.cloudinary.com/dnn21gsse/video/upload/${CLOUDINARY_TRANSFORMS}/v1796302391/futuristic-space-station-orbiting-earth-like-plane-2026-10-03-07-21-28-utc_hrrg4k.mp4`,
+  // Rotating earth from space station
+  `https://res.cloudinary.com/dnn21gsse/video/upload/${CLOUDINARY_TRANSFORMS}/v1796302382/view-of-rotating-earth-from-space-station-hexagona-2026-10-03-07-55-11-utc_hhryfl.mp4`,
+  // Space station corridor
+  `https://res.cloudinary.com/dnn21gsse/video/upload/${CLOUDINARY_TRANSFORMS}/v1796302379/futuristic-space-station-corridor-interior-3d-anim-2026-10-03-08-10-38-utc_zfudfu.mp4`,
 ];
 
-export default function VideoBackground({ activeIndex }: VideoBackgroundProps) {
+export default function VideoBackground() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // When current video ends, switch to the next one
+  const handleVideoEnded = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % videos.length);
+  }, []);
+
   return (
-    <div className="video-background">
-      {/* Render all videos, only active one is visible */}
-      <AnimatePresence>
-        {videos.map((src, index) => (
-          index === activeIndex && (
-            <motion.video
-              key={src}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.2, ease: 'easeInOut' }}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover"
-            >
-              <source src={src} type="video/mp4" />
-            </motion.video>
-          )
-        ))}
-      </AnimatePresence>
+    <>
+      <div className="video-background">
+        <video
+          key={currentIndex}
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          onEnded={handleVideoEnded}
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src={videos[currentIndex]} type="video/mp4" />
+        </video>
 
-      {/* Gradient overlay for text readability */}
+        {/* Fallback background if videos don't load */}
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background: 'radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%)',
+          }}
+        />
+      </div>
+
+      {/* LCD dot pattern - behind splash text (z-index -1) */}
+      <div className="dot-overlay" />
+
+      {/* Gradient overlay - in front of splash text (z-index 1) */}
       <div className="video-overlay" />
-
-      {/* Fallback background if videos don't load */}
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          background: 'radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%)',
-        }}
-      />
-    </div>
+    </>
   );
 }

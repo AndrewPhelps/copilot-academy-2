@@ -62,7 +62,6 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-yellow:hover {
   background-color: #d4a800;
-  transform: translateY(-2px);
   box-shadow: 0 4px 20px rgba(255, 204, 0, 0.3);
 }
 
@@ -70,6 +69,63 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+}
+
+/* Yellow Ghost Button */
+.btn-yellow-ghost {
+  background-color: transparent;
+  color: var(--primary-yellow);
+  font-family: var(--font-space-mono), monospace;
+  font-weight: 700;
+  font-size: 1.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1.25rem 2rem;
+  border: 2px solid var(--primary-yellow);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-yellow-ghost::before {
+  content: '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 200%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 16rem;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: chevron-slide 12s linear infinite;
+}
+
+.btn-yellow-ghost:hover::before {
+  opacity: 0.25;
+}
+
+@keyframes chevron-slide {
+  0% {
+    transform: translateX(-50%) translateY(-58%);
+  }
+  100% {
+    transform: translateX(0%) translateY(-58%);
+  }
+}
+
+.btn-yellow-ghost:hover {
+  background-color: rgba(255, 204, 0, 0.1);
+  box-shadow: 0 0 20px rgba(255, 204, 0, 0.2);
+}
+
+.btn-yellow-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Form Inputs */
@@ -131,17 +187,31 @@ h1, h2, h3, h4, h5, h6 {
   object-fit: cover;
 }
 
-/* Gradient overlay for video */
+/* LCD dot pattern overlay - behind splash text */
+.dot-overlay {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.4) 1px,
+    transparent 1px
+  );
+  background-size: 3px 3px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Gradient overlay for video - in front of splash text */
 .video-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(26, 26, 46, 0.7) 0%,
-    rgba(26, 26, 46, 0.85) 50%,
-    rgba(26, 26, 46, 0.95) 100%
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 1) 100%
   );
   z-index: 1;
+  pointer-events: none;
 }
 
 /* Mission timeline styles */
@@ -205,4 +275,30 @@ h1, h2, h3, h4, h5, h6 {
   inset: 0;
   pointer-events: none;
   z-index: 100;
+}
+
+/* Splash screen giant background text */
+.splash-bg-text {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.splash-bg-text-line {
+  font-family: var(--font-space-mono), monospace;
+  font-size: clamp(20vw, 28vw, 35vw);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.75;
+  color: var(--primary-yellow);
+  opacity: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
 }
