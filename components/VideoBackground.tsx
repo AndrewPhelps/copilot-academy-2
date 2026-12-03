@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
 
 // Cloudinary base URLs with optimization transformations:
 // - w_1280: max width 1280px
@@ -29,7 +30,13 @@ export default function VideoBackground() {
 
   return (
     <>
-      <div className="video-background">
+      {/* Video container with fade-in */}
+      <motion.div
+        className="video-background"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.5, ease: 'easeOut' }}
+      >
         <video
           key={currentIndex}
           ref={videoRef}
@@ -50,13 +57,23 @@ export default function VideoBackground() {
             background: 'radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%)',
           }}
         />
-      </div>
+      </motion.div>
 
       {/* LCD dot pattern - behind splash text (z-index -1) */}
-      <div className="dot-overlay" />
+      <motion.div
+        className="dot-overlay"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.5, ease: 'easeOut' }}
+      />
 
       {/* Gradient overlay - in front of splash text (z-index 1) */}
-      <div className="video-overlay" />
+      <motion.div
+        className="video-overlay"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.5, ease: 'easeOut' }}
+      />
     </>
   );
 }

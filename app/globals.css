@@ -208,6 +208,7 @@ h1, h2, h3, h4, h5, h6 {
   background: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.15) 30%,
     rgba(0, 0, 0, 1) 100%
   );
   z-index: 1;
@@ -301,4 +302,23 @@ h1, h2, h3, h4, h5, h6 {
   text-transform: uppercase;
   white-space: nowrap;
   user-select: none;
+}
+
+/* Typewriter cursor blink animation */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Pixelation effect for images */
+.pixelate-image {
+  will-change: filter, transform;
 }

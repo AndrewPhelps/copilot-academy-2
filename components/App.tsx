@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import VideoBackground from './VideoBackground';
 import MissionTimeline from './MissionTimeline';
 import Splash from './Splash';
@@ -130,16 +130,33 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
+      {/* Corner decorations for app window */}
+      <div className="fixed top-[8px] left-[8px] w-4 h-4 border-t-2 border-l-2 border-yellow z-50 pointer-events-none" />
+      <div className="fixed top-[8px] right-[8px] w-4 h-4 border-t-2 border-r-2 border-yellow z-50 pointer-events-none" />
+      <div className="fixed bottom-[8px] left-[8px] w-4 h-4 border-b-2 border-l-2 border-yellow z-50 pointer-events-none" />
+      <div className="fixed bottom-[8px] right-[8px] w-4 h-4 border-b-2 border-r-2 border-yellow z-50 pointer-events-none" />
+
       {/* Video Background - cycles through all videos continuously */}
       <VideoBackground />
 
       {/* Giant background text for splash - rendered here so it's behind overlay (z-index 0) */}
       <AnimatePresence>
         {state === 'splash' && (
-          <div className="splash-bg-text" aria-hidden="true">
+          <motion.div
+            className="splash-bg-text"
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            transition={{
+              duration: 0.6,
+              delay: 1.0, // bg text at 1s
+              ease: [0.4, 0, 0.2, 1],
+            }}
+          >
             <div className="splash-bg-text-line">COPILOT</div>
             <div className="splash-bg-text-line">ACADEMY</div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
