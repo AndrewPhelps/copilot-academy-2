@@ -407,3 +407,31 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 1;
   }
 }
+
+/* Admin table styles */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.875rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 204, 0, 0.2);
+  color: var(--primary-yellow);
+}
+
+.admin-table th {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  color: rgba(255, 204, 0, 0.7);
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgba(255, 204, 0, 0.05);
+}
