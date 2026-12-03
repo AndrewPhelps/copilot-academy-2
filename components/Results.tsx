@@ -81,13 +81,13 @@ export default function Results({ team, totalTime }: ResultsProps) {
               className="mb-6 text-center"
             >
               <motion.div
-                className="w-20 h-20 mx-auto border-2 border-yellow flex items-center justify-center"
+                className="w-20 h-20 mx-auto bg-yellow flex items-center justify-center"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
               >
                 <motion.svg
-                  className="w-10 h-10 text-yellow"
+                  className="w-10 h-10 text-black"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

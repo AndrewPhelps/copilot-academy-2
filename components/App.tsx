@@ -10,6 +10,7 @@ import Countdown from './Countdown';
 import Challenge from './Challenge';
 import MissionComplete from './MissionComplete';
 import Results from './Results';
+import SystemTelemetry from './SystemTelemetry';
 import { assignments } from '@/lib/assignments';
 
 export type AppState =
@@ -153,6 +154,9 @@ export default function App() {
 
       {/* Video Background - cycles through all videos continuously */}
       <VideoBackground />
+
+      {/* System telemetry - always visible in top left */}
+      <SystemTelemetry />
 
       {/* Persistent logo - shows during splash and registration */}
       <AnimatePresence>

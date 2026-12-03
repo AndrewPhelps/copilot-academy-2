@@ -6,6 +6,7 @@ import type { Assignment } from '@/lib/assignments';
 import PixelatedImage from './PixelatedImage';
 import FlipCard from './FlipCard';
 import PulsingHotspot from './PulsingHotspot';
+import ScrollingConsole from './ScrollingConsole';
 
 interface ChallengeProps {
   assignment: Assignment;
@@ -198,20 +199,18 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
     >
       {/* Two-column layout with overlapping windows */}
       <div className="w-full relative -mt-24">
-        {/* Image window - positioned to overlap text window */}
+        {/* Image window + console - positioned to overlap text window */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1, duration: 0.3 }}
-          className="absolute left-[-20px] top-[40px] w-[340px] h-[340px] z-20 hidden md:block"
+          className="absolute left-[-20px] top-[40px] w-[340px] z-20 hidden md:block"
           style={{ marginRight: '-40px' }}
         >
-          <div className="w-full h-full bg-black/25 border border-yellow relative">
-            {/* Corner decorations */}
-            <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
-            <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
-            <div className="absolute bottom-[4px] left-[4px] w-3 h-3 border-b-2 border-l-2 border-yellow" />
-            <div className="absolute bottom-[4px] right-[4px] w-3 h-3 border-b-2 border-r-2 border-yellow" />
+          {/* Image container */}
+          <div className={`w-full h-[340px] border border-yellow relative ${assignment.number === 2 ? 'bg-black/75' : 'bg-black/25'}`}>
+            {/* Corner + marker */}
+            <div className="absolute top-[6px] left-[6px] text-yellow text-xl font-bold leading-none" style={{ fontFamily: 'var(--font-space-mono)' }}>+</div>
 
             {/* Pixelated Image - no padding */}
             <PixelatedImage
@@ -266,6 +265,11 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
                 />
               </>
             )}
+          </div>
+
+          {/* Scrolling console below image */}
+          <div className="mt-2 px-1 ml-[60px]">
+            <ScrollingConsole />
           </div>
         </motion.div>
 

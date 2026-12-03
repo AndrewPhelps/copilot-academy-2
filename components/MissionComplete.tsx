@@ -43,11 +43,11 @@ export default function MissionComplete({ onComplete }: MissionCompleteProps) {
         {showText && !exitAnimation && (
           <motion.div
             key="mission-complete"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.2, y: -100 }}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 1.5, opacity: 0 }}
             transition={{
-              duration: 0.4,
+              duration: 0.3,
               ease: [0.4, 0, 0.2, 1],
             }}
             className="flex flex-col items-center justify-center"
