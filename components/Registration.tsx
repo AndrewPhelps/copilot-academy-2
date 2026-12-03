@@ -379,7 +379,6 @@ export default function Registration({ onComplete }: RegistrationProps) {
 
                 {/* Members form - inputs only, button is outside */}
                 <div>
-                  <div className="max-h-[40vh] overflow-y-auto pr-2 -mr-2">
                   <AnimatePresence mode="sync">
                     {membersTypingComplete && members.map((member, index) => (
                       <motion.div
@@ -445,7 +444,6 @@ export default function Registration({ onComplete }: RegistrationProps) {
                       </motion.div>
                     ))}
                   </AnimatePresence>
-                  </div>
 
                   {membersTypingComplete && (
                     <div className="mt-6">
