@@ -3,7 +3,7 @@ import { sql, isDatabaseConfigured } from './db';
 
 // In-memory admin storage for local development
 const localAdmins: Map<string, string> = new Map([
-  ['admin', '$2a$10$rOvHPKCGLqxSHV7.1MZM8.AYqZyLqfQrqS8kPzgNVdqVPO8.qPUvS'] // "admin123"
+  ['admin', '$2b$10$a8eCFcxK8k8uNYwcPZu2c.gtvnozlcXMEajwMZYYewOc9Rum6aaYK'] // "admin123"
 ]);
 
 export async function verifyAdmin(username: string, password: string): Promise<boolean> {
