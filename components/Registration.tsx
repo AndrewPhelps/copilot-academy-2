@@ -43,6 +43,14 @@ export default function Registration({ onComplete }: RegistrationProps) {
   const [members, setMembers] = useState<TeamMember[]>([{ name: '', badgeNumber: '', email: '' }]);
   const firstNameRef = useRef<HTMLInputElement>(null);
 
+  // Button typing state
+  const [typedContinueButton, setTypedContinueButton] = useState('');
+  const [continueButtonTypingComplete, setContinueButtonTypingComplete] = useState(false);
+  const [typedStartButton, setTypedStartButton] = useState('');
+  const [startButtonTypingComplete, setStartButtonTypingComplete] = useState(false);
+  const continueButtonIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const startButtonIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
   // Welcome phase typing effect
   useEffect(() => {
     if (phase !== 'welcome') return;
@@ -126,6 +134,77 @@ export default function Registration({ onComplete }: RegistrationProps) {
     };
   }, [phase]);
 
+  // Computed values for button state
+  const hasValidMember = members.some(m => m.name.trim() !== '');
+
+  // Continue button typing effect when team name is valid
+  const isContinueActive = phase === 'welcome' && typingPhase === 'input' && teamName.trim().length > 0;
+  useEffect(() => {
+    if (!isContinueActive) {
+      setTypedContinueButton('');
+      setContinueButtonTypingComplete(false);
+      if (continueButtonIntervalRef.current) {
+        clearInterval(continueButtonIntervalRef.current);
+      }
+      return;
+    }
+
+    const buttonText = 'CONTINUE';
+    let charIndex = 0;
+
+    continueButtonIntervalRef.current = setInterval(() => {
+      if (charIndex < buttonText.length) {
+        setTypedContinueButton(buttonText.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        if (continueButtonIntervalRef.current) {
+          clearInterval(continueButtonIntervalRef.current);
+        }
+        setContinueButtonTypingComplete(true);
+      }
+    }, TYPING_SPEED);
+
+    return () => {
+      if (continueButtonIntervalRef.current) {
+        clearInterval(continueButtonIntervalRef.current);
+      }
+    };
+  }, [isContinueActive]);
+
+  // Start Mission button typing effect when member is valid
+  const isStartActive = phase === 'members' && membersTypingComplete && hasValidMember;
+  useEffect(() => {
+    if (!isStartActive) {
+      setTypedStartButton('');
+      setStartButtonTypingComplete(false);
+      if (startButtonIntervalRef.current) {
+        clearInterval(startButtonIntervalRef.current);
+      }
+      return;
+    }
+
+    const buttonText = 'START MISSION';
+    let charIndex = 0;
+
+    startButtonIntervalRef.current = setInterval(() => {
+      if (charIndex < buttonText.length) {
+        setTypedStartButton(buttonText.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        if (startButtonIntervalRef.current) {
+          clearInterval(startButtonIntervalRef.current);
+        }
+        setStartButtonTypingComplete(true);
+      }
+    }, TYPING_SPEED);
+
+    return () => {
+      if (startButtonIntervalRef.current) {
+        clearInterval(startButtonIntervalRef.current);
+      }
+    };
+  }, [isStartActive]);
+
   const handleTeamNameSubmit = (e?: React.FormEvent | React.MouseEvent) => {
     e?.preventDefault();
     if (teamName.trim()) {
@@ -160,8 +239,6 @@ export default function Registration({ onComplete }: RegistrationProps) {
       members: validMembers,
     });
   };
-
-  const hasValidMember = members.some(m => m.name.trim() !== '');
 
   return (
     <motion.div
@@ -394,15 +471,57 @@ export default function Registration({ onComplete }: RegistrationProps) {
             (phase === 'welcome' && (typingPhase !== 'input' || teamName.trim().length === 0)) ||
             (phase === 'members' && (!membersTypingComplete || !hasValidMember))
           }
-          className={`btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed ${
-            (phase === 'welcome' && typingPhase === 'input' && teamName.trim().length > 0) ||
-            (phase === 'members' && membersTypingComplete && hasValidMember)
-              ? 'btn-active'
-              : ''
+          className={`btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed relative ${
+            isContinueActive || isStartActive ? 'btn-active' : ''
           }`}
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
         >
-          {phase === 'welcome' ? 'CONTINUE' : 'START MISSION'}
+          {/* Invisible text to maintain button height */}
+          <span className="invisible">{phase === 'welcome' ? 'CONTINUE' : 'START MISSION'}</span>
+          {/* Typed button text */}
+          <span className="absolute inset-0 flex items-center justify-center">
+            {phase === 'welcome' ? (
+              // Welcome phase: show nothing until input phase, then type when active
+              typingPhase === 'input' ? (
+                isContinueActive ? (
+                  <>
+                    {typedContinueButton}
+                    {!continueButtonTypingComplete && (
+                      <span
+                        className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
+                        style={{
+                          backgroundColor: 'var(--primary-yellow)',
+                          verticalAlign: 'text-bottom',
+                        }}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <span style={{ opacity: 0.5 }}>CONTINUE</span>
+                )
+              ) : null
+            ) : (
+              // Members phase: show nothing until typing complete, then type when active
+              membersTypingComplete ? (
+                isStartActive ? (
+                  <>
+                    {typedStartButton}
+                    {!startButtonTypingComplete && (
+                      <span
+                        className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
+                        style={{
+                          backgroundColor: 'var(--primary-yellow)',
+                          verticalAlign: 'text-bottom',
+                        }}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <span style={{ opacity: 0.5 }}>START MISSION</span>
+                )
+              ) : null
+            )}
+          </span>
         </button>
       </motion.div>
     </motion.div>

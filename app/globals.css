@@ -13,20 +13,19 @@
   --color-darker: var(--background-darker);
   --color-yellow: var(--primary-yellow);
   --color-white: var(--text-white);
-  --font-bebas: var(--font-bebas);
   --font-mono: var(--font-space-mono);
 }
 
 body {
-  background: var(--background-dark);
+  background: #000000;
   color: var(--text-yellow);
-  font-family: var(--font-bebas), sans-serif;
+  font-family: var(--font-space-mono), monospace;
   min-height: 100vh;
 }
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-bebas), sans-serif;
+  font-family: var(--font-space-mono), monospace;
   letter-spacing: 0.05em;
 }
 
@@ -172,7 +171,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Hint text */
 .hint-text {
-  font-family: var(--font-bebas), sans-serif;
+  font-family: var(--font-space-mono), monospace;
   font-size: 0.875rem;
   color: var(--primary-yellow);
   opacity: 0.8;
@@ -408,4 +407,3 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 1;
   }
 }
-

@@ -6,19 +6,23 @@ import VideoBackground from './VideoBackground';
 import MissionTimeline from './MissionTimeline';
 import Splash from './Splash';
 import Registration from './Registration';
+import Countdown from './Countdown';
 import Challenge from './Challenge';
+import MissionComplete from './MissionComplete';
 import Results from './Results';
 import { assignments } from '@/lib/assignments';
 
 export type AppState =
   | 'splash'
   | 'registration'
+  | 'countdown'
   | 'challenge-1'
   | 'challenge-2'
   | 'challenge-3'
   | 'challenge-4'
   | 'challenge-5'
   | 'challenge-6'
+  | 'missionComplete'
   | 'results';
 
 export interface TeamMember {
@@ -48,9 +52,9 @@ export default function App() {
     endTime: null,
   });
 
-  // Get current challenge number (0 for registration/splash, 7 for results)
+  // Get current challenge number (0 for registration/splash/countdown, 7 for results)
   const getCurrentChallengeNumber = useCallback((): number => {
-    if (state === 'splash' || state === 'registration') return 0;
+    if (state === 'splash' || state === 'registration' || state === 'countdown') return 0;
     if (state === 'results') return 7;
     return parseInt(state.split('-')[1]);
   }, [state]);
@@ -64,10 +68,19 @@ export default function App() {
   const handleRegistrationComplete = useCallback((teamData: TeamData) => {
     setSession({
       team: teamData,
-      startTime: Date.now(),
+      startTime: null, // Will be set after countdown
       completionTimes: {},
       endTime: null,
     });
+    setState('countdown');
+  }, []);
+
+  // Handle countdown completion
+  const handleCountdownComplete = useCallback(() => {
+    setSession(prev => ({
+      ...prev,
+      startTime: Date.now(),
+    }));
     setState('challenge-1');
   }, []);
 
@@ -86,10 +99,15 @@ export default function App() {
     const isLastChallenge = challengeNumber === 6;
     if (isLastChallenge) {
       setSession(prev => ({ ...prev, endTime: Date.now() }));
-      setState('results');
+      setState('missionComplete');
     } else {
       setState(`challenge-${challengeNumber + 1}` as AppState);
     }
+  }, []);
+
+  // Handle mission complete animation
+  const handleMissionCompleteFinished = useCallback(() => {
+    setState('results');
   }, []);
 
   // Handle restart
@@ -123,6 +141,7 @@ export default function App() {
 
   const currentChallenge = getCurrentChallengeNumber();
   const isInChallenges = currentChallenge >= 1 && currentChallenge <= 6;
+  const showLogo = state === 'splash' || state === 'registration';
 
   return (
     <div className="relative min-h-screen">
@@ -134,6 +153,35 @@ export default function App() {
 
       {/* Video Background - cycles through all videos continuously */}
       <VideoBackground />
+
+      {/* Persistent logo - shows during splash and registration */}
+      <AnimatePresence>
+        {showLogo && (
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{
+              opacity: 0,
+              y: -60,
+              transition: {
+                y: { duration: 0.25, ease: "circOut" },
+                opacity: { duration: 0.2 },
+              }
+            }}
+            transition={{
+              y: { duration: 0.25, delay: 0.5, ease: "circOut" },
+              opacity: { duration: 0.1, delay: 0.5 },
+            }}
+            className="fixed top-0 left-0 right-0 pt-8 z-20 pointer-events-none"
+          >
+            <img
+              src="/images/microsoft-delltech-logos.png"
+              alt="Microsoft and Dell Technologies"
+              className="mx-auto max-w-md w-full px-6"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Giant background text for splash - rendered here so it's behind overlay (z-index 0) */}
       <AnimatePresence>
@@ -187,6 +235,20 @@ export default function App() {
             <Registration
               key="registration"
               onComplete={handleRegistrationComplete}
+            />
+          )}
+
+          {state === 'countdown' && (
+            <Countdown
+              key="countdown"
+              onComplete={handleCountdownComplete}
+            />
+          )}
+
+          {state === 'missionComplete' && (
+            <MissionComplete
+              key="missionComplete"
+              onComplete={handleMissionCompleteFinished}
             />
           )}
 

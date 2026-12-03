@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Space_Mono } from "next/font/google";
+import { Space_Mono } from "next/font/google";
 import "./globals.css";
-
-const bebasNeue = Bebas_Neue({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-bebas",
-});
 
 const spaceMono = Space_Mono({
   weight: ["400", "700"],
@@ -25,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full ${bebasNeue.variable} ${spaceMono.variable}`}>
+    <html lang="en" className={`h-full ${spaceMono.variable}`}>
       <body className="min-h-full bg-black text-yellow overflow-x-hidden">{children}</body>
     </html>
   );

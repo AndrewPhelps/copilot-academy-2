@@ -34,149 +34,135 @@ const itemVariants: Variants = {
   },
 };
 
-export default function Results({ team, totalTime, onRestart }: ResultsProps) {
+export default function Results({ team, totalTime }: ResultsProps) {
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      className="w-full max-w-lg mx-auto px-6 text-center"
-    >
-      {/* Success icon */}
+    <>
+      {/* Fixed top logo - same position as intro/onboarding */}
       <motion.div
-        variants={itemVariants}
-        className="mb-6"
-      >
-        <motion.div
-          className="w-24 h-24 mx-auto rounded-full bg-yellow flex items-center justify-center"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
-        >
-          <motion.svg
-            className="w-12 h-12 text-darker"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={3}
-              d="M5 13l4 4L19 7"
-            />
-          </motion.svg>
-        </motion.div>
-      </motion.div>
-
-      {/* Header */}
-      <motion.div variants={itemVariants}>
-        <h1
-          className="text-4xl md:text-5xl text-yellow mb-2"
-          style={{ fontFamily: 'var(--font-bebas)', letterSpacing: '0.05em' }}
-        >
-          MISSION COMPLETE!
-        </h1>
-        <p
-          className="text-white/70"
-          style={{ fontFamily: 'var(--font-space-mono)' }}
-        >
-          You&apos;ve graduated from Copilot Academy
-        </p>
-      </motion.div>
-
-      {/* Results box */}
-      <motion.div
-        variants={itemVariants}
-        className="dashed-box mt-8 text-left"
-      >
-        <div className="space-y-4">
-          {/* Team name */}
-          <div>
-            <span
-              className="text-yellow/60 text-sm block"
-              style={{ fontFamily: 'var(--font-space-mono)' }}
-            >
-              TEAM NAME
-            </span>
-            <span
-              className="text-yellow text-2xl"
-              style={{ fontFamily: 'var(--font-bebas)', letterSpacing: '0.05em' }}
-            >
-              {team.teamName}
-            </span>
-          </div>
-
-          {/* Team members */}
-          {team.members.length > 0 && (
-            <div>
-              <span
-                className="text-yellow/60 text-sm block"
-                style={{ fontFamily: 'var(--font-space-mono)' }}
-              >
-                TEAM MEMBERS
-              </span>
-              <span
-                className="text-white/90"
-                style={{ fontFamily: 'var(--font-space-mono)' }}
-              >
-                {team.members.join(', ')}
-              </span>
-            </div>
-          )}
-
-          {/* Completion time */}
-          <div>
-            <span
-              className="text-yellow/60 text-sm block"
-              style={{ fontFamily: 'var(--font-space-mono)' }}
-            >
-              COMPLETION TIME
-            </span>
-            <span
-              className="text-yellow text-3xl"
-              style={{ fontFamily: 'var(--font-bebas)', letterSpacing: '0.05em' }}
-            >
-              {totalTime}
-            </span>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Screenshot hint */}
-      <motion.p
-        variants={itemVariants}
-        className="text-white/50 text-sm mt-4"
-        style={{ fontFamily: 'var(--font-space-mono)' }}
-      >
-        Take a screenshot to save your results!
-      </motion.p>
-
-      {/* Restart button */}
-      <motion.div variants={itemVariants} className="mt-8">
-        <button
-          onClick={onRestart}
-          className="btn-yellow px-8"
-        >
-          START NEW MISSION
-        </button>
-      </motion.div>
-
-      {/* Footer */}
-      <motion.div
-        variants={itemVariants}
-        className="mt-8 pt-6 border-t border-yellow/20"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          y: { duration: 0.25, delay: 0.3, ease: "circOut" },
+          opacity: { duration: 0.1, delay: 0.3 },
+        }}
+        className="fixed top-0 left-0 right-0 pt-8 z-20 pointer-events-none"
       >
         <img
-          src="/images/header-logo.png"
-          alt="Copilot Academy"
-          className="h-10 mx-auto opacity-60"
+          src="/images/microsoft-delltech-logos.png"
+          alt="Microsoft and Dell Technologies"
+          className="mx-auto max-w-md w-full px-6"
         />
       </motion.div>
-    </motion.div>
+
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        className="w-full max-w-2xl mx-auto px-6 pt-28 -mt-20"
+        style={{ fontFamily: 'var(--font-space-mono)' }}
+      >
+        {/* Main content box with styled window */}
+        <motion.div
+          variants={itemVariants}
+          className="relative border border-yellow"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
+        >
+          {/* Corner decorations */}
+          <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
+          <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
+          <div className="absolute bottom-[4px] left-[4px] w-3 h-3 border-b-2 border-l-2 border-yellow" />
+          <div className="absolute bottom-[4px] right-[4px] w-3 h-3 border-b-2 border-r-2 border-yellow" />
+
+          <div className="p-8 md:p-12">
+            {/* Success icon */}
+            <motion.div
+              variants={itemVariants}
+              className="mb-6 text-center"
+            >
+              <motion.div
+                className="w-20 h-20 mx-auto border-2 border-yellow flex items-center justify-center"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
+              >
+                <motion.svg
+                  className="w-10 h-10 text-yellow"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5, delay: 0.5 }}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={3}
+                    d="M5 13l4 4L19 7"
+                  />
+                </motion.svg>
+              </motion.div>
+            </motion.div>
+
+            {/* Header */}
+            <motion.div variants={itemVariants} className="text-center mb-8">
+              <h1
+                className="text-3xl md:text-4xl text-yellow mb-2 font-bold tracking-wider"
+                style={{ fontFamily: 'var(--font-space-mono)' }}
+              >
+                MISSION COMPLETE!
+              </h1>
+              <p className="text-yellow">
+                You&apos;ve graduated from Copilot Academy
+              </p>
+            </motion.div>
+
+            {/* Results info */}
+            <motion.div variants={itemVariants} className="space-y-4 mb-8 text-base">
+              {/* Team name */}
+              <div className="flex justify-between items-baseline border-b border-yellow/20 pb-2">
+                <span className="text-yellow">
+                  TEAM NAME
+                </span>
+                <span className="text-yellow">
+                  {team.teamName}
+                </span>
+              </div>
+
+              {/* Team members */}
+              {team.members.length > 0 && team.members.some(m => m.name) && (
+                <div className="flex justify-between items-baseline border-b border-yellow/20 pb-2">
+                  <span className="text-yellow">
+                    TEAM MEMBERS
+                  </span>
+                  <span className="text-yellow text-right">
+                    {team.members.map(m => m.name).filter(Boolean).join(', ')}
+                  </span>
+                </div>
+              )}
+
+              {/* Completion time */}
+              <div className="flex justify-between items-baseline border-b border-yellow/20 pb-2">
+                <span className="text-yellow">
+                  COMPLETION TIME
+                </span>
+                <span className="text-yellow">
+                  {totalTime}
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Screenshot hint */}
+            <motion.p
+              variants={itemVariants}
+              className="text-yellow text-center text-xl"
+            >
+              Screenshot this page. Then, exit the room and submit it to your presenter in the Teams Meeting chat.
+            </motion.p>
+          </div>
+        </motion.div>
+      </motion.div>
+    </>
   );
 }

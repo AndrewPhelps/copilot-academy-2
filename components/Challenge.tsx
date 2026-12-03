@@ -32,10 +32,13 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
   const [typedHint, setTypedHint] = useState('');
   const [imageKey, setImageKey] = useState(0); // Force re-render of PixelatedImage
   const [typedHeading, setTypedHeading] = useState('');
+  const [typedButtonText, setTypedButtonText] = useState('');
+  const [buttonTypingComplete, setButtonTypingComplete] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const hintIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const buttonIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const headingText = `ASSIGNMENT #${assignment.number}`;
 
@@ -45,10 +48,15 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
     setIsCorrect(false);
     setShowHint(false);
     setTypedHint('');
+    setTypedButtonText('');
+    setButtonTypingComplete(false);
     setImageKey(prev => prev + 1); // Force new pixelation animation
     setTypedHeading(''); // Reset typed heading
     if (hintIntervalRef.current) {
       clearInterval(hintIntervalRef.current);
+    }
+    if (buttonIntervalRef.current) {
+      clearInterval(buttonIntervalRef.current);
     }
 
     // Start mission timer (calculates from global start time)
@@ -99,6 +107,39 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
     );
     setIsCorrect(correct);
   }, [answer, assignment.correctAnswers]);
+
+  // Button text typing effect when correct
+  useEffect(() => {
+    if (!isCorrect) {
+      setTypedButtonText('');
+      setButtonTypingComplete(false);
+      if (buttonIntervalRef.current) {
+        clearInterval(buttonIntervalRef.current);
+      }
+      return;
+    }
+
+    const buttonText = assignment.buttonText.toUpperCase();
+    let charIndex = 0;
+
+    buttonIntervalRef.current = setInterval(() => {
+      if (charIndex < buttonText.length) {
+        setTypedButtonText(buttonText.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        if (buttonIntervalRef.current) {
+          clearInterval(buttonIntervalRef.current);
+        }
+        setButtonTypingComplete(true);
+      }
+    }, TYPING_SPEED);
+
+    return () => {
+      if (buttonIntervalRef.current) {
+        clearInterval(buttonIntervalRef.current);
+      }
+    };
+  }, [isCorrect, assignment.buttonText]);
 
   // Hint typing effect
   useEffect(() => {
@@ -410,31 +451,28 @@ export default function Challenge({ assignment, onComplete, missionStartTime }: 
           >
             {/* Invisible text to maintain button height */}
             <span className="invisible">{assignment.buttonText.toUpperCase()}</span>
-            {/* Mission timer when not correct, button text when correct */}
-            <AnimatePresence mode="wait">
+            {/* Mission timer when not correct, typed button text when correct */}
+            <span className="absolute inset-0 flex items-center justify-center">
               {isCorrect ? (
-                <motion.span
-                  key="button-text"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  {assignment.buttonText.toUpperCase()}
-                </motion.span>
+                <>
+                  {typedButtonText}
+                  {/* Fat rectangle cursor - hidden after typing completes */}
+                  {!buttonTypingComplete && (
+                    <span
+                      className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
+                      style={{
+                        backgroundColor: 'var(--primary-yellow)',
+                        verticalAlign: 'text-bottom',
+                      }}
+                    />
+                  )}
+                </>
               ) : (
-                <motion.span
-                  key="mission-time"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.5 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
+                <span style={{ opacity: 0.5 }}>
                   MISSION TIME: {formatTime(elapsedSeconds)}
-                </motion.span>
+                </span>
               )}
-            </AnimatePresence>
+            </span>
           </button>
         </div>
       </div>

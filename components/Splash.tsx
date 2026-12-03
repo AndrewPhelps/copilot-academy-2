@@ -9,8 +9,7 @@ interface SplashProps {
 }
 
 // Timing constants (in seconds)
-const LOGO_DELAY = 0.5;
-const CONTENT_DELAY = 1.5;
+const CONTENT_DELAY = 1.0;
 const TYPING_START_DELAY = CONTENT_DELAY + 0.3;
 
 const BUTTON_TEXT = 'ACCEPT YOUR MISSION';
@@ -51,33 +50,8 @@ export default function Splash({ onContinue }: SplashProps) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="relative z-10 w-full max-w-4xl mx-auto px-6 flex flex-col min-h-screen"
+      className="relative z-10 w-full max-w-4xl mx-auto px-6 flex flex-col min-h-screen pt-28"
     >
-      {/* Microsoft + Dell Tech logos - quick slide up, exits first */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{
-          opacity: 0,
-          y: -60,
-          transition: {
-            y: { duration: 0.25, ease: "circOut" },
-            opacity: { duration: 0.2 },
-          }
-        }}
-        transition={{
-          y: { duration: 0.25, delay: LOGO_DELAY, ease: "circOut" },
-          opacity: { duration: 0.1, delay: LOGO_DELAY },
-        }}
-        className="pt-8"
-      >
-        <img
-          src="/images/microsoft-delltech-logos.png"
-          alt="Microsoft and Dell Technologies"
-          className="mx-auto max-w-md w-full"
-        />
-      </motion.div>
-
       {/* Spacer to push content to center */}
       <div className="flex-1" />
 
