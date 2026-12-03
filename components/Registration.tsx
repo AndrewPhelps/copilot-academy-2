@@ -135,8 +135,8 @@ export default function Registration({ onComplete }: RegistrationProps) {
     };
   }, [phase]);
 
-  const handleTeamNameSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleTeamNameSubmit = (e?: React.FormEvent | React.MouseEvent) => {
+    e?.preventDefault();
     if (teamName.trim()) {
       setPhase('members');
     }
@@ -189,17 +189,10 @@ export default function Registration({ onComplete }: RegistrationProps) {
         className="w-full"
       >
         {/* Main content area */}
-        <div className={`w-full bg-black/75 relative border border-yellow p-12 min-h-[500px] ${phase === 'members' ? 'border-b-0' : ''}`}>
+        <div className="w-full bg-black/75 relative border border-b-0 border-yellow p-12 min-h-[480px]">
           {/* Corner decorations - top */}
           <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
           <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
-          {/* Corner decorations - bottom (only show in welcome phase) */}
-          {phase === 'welcome' && (
-            <>
-              <div className="absolute bottom-[4px] left-[4px] w-3 h-3 border-b-2 border-l-2 border-yellow" />
-              <div className="absolute bottom-[4px] right-[4px] w-3 h-3 border-b-2 border-r-2 border-yellow" />
-            </>
-          )}
 
           <AnimatePresence mode="wait">
             {/* Welcome Phase */}
@@ -254,7 +247,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
                 {/* Team name input section */}
                 <form onSubmit={handleTeamNameSubmit} className="mt-0">
                   <div
-                    className="text-yellow text-base md:text-lg flex items-center"
+                    className="text-yellow text-base md:text-lg"
                     style={{ fontFamily: 'var(--font-space-mono)' }}
                   >
                     <span>{typedPrompt}</span>
@@ -264,33 +257,20 @@ export default function Registration({ onComplete }: RegistrationProps) {
                         style={{ backgroundColor: 'var(--primary-yellow)' }}
                       />
                     )}
-                    {typingPhase === 'input' && (
-                      <>
-                        <span className="text-yellow font-bold" style={{ fontFamily: 'var(--font-space-mono)' }}>{teamName}</span>
-                        <span
-                          className="inline-block w-[0.5em] h-[1em] ml-[1px] cursor-blink align-middle"
-                          style={{ backgroundColor: 'var(--primary-yellow)' }}
-                        />
-                        <input
-                          ref={inputRef}
-                          type="text"
-                          value={teamName}
-                          onChange={(e) => setTeamName(e.target.value)}
-                          className="sr-only"
-                          autoComplete="off"
-                        />
-                      </>
-                    )}
                   </div>
                   {typingPhase === 'input' && (
-                    <button
-                      type="submit"
-                      disabled={teamName.trim().length === 0}
-                      className="btn-yellow mt-4 px-4 py-1.5 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
-                      style={{ fontFamily: 'var(--font-space-mono)' }}
-                    >
-                      CONTINUE
-                    </button>
+                    <div className="mt-4">
+                      <input
+                        ref={inputRef}
+                        type="text"
+                        placeholder="Team Name"
+                        value={teamName}
+                        onChange={(e) => setTeamName(e.target.value)}
+                        className="bg-transparent border border-yellow/50 text-yellow px-3 py-2 text-sm w-full focus:border-yellow focus:outline-none"
+                        style={{ fontFamily: 'var(--font-space-mono)' }}
+                        autoComplete="off"
+                      />
+                    </div>
                   )}
                 </form>
               </motion.div>
@@ -412,19 +392,19 @@ export default function Registration({ onComplete }: RegistrationProps) {
           </AnimatePresence>
         </div>
 
-        {/* START MISSION button - outside content box, shares top border with box bottom */}
-        {phase === 'members' && membersTypingComplete && (
-          <form onSubmit={handleMembersSubmit}>
-            <button
-              type="submit"
-              disabled={!hasValidMember}
-              className="btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
-            >
-              START MISSION
-            </button>
-          </form>
-        )}
+        {/* Ghost button - always present, content changes based on phase */}
+        <button
+          type="button"
+          onClick={phase === 'welcome' ? handleTeamNameSubmit : handleMembersSubmit}
+          disabled={
+            (phase === 'welcome' && (typingPhase !== 'input' || teamName.trim().length === 0)) ||
+            (phase === 'members' && (!membersTypingComplete || !hasValidMember))
+          }
+          className="btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
+        >
+          {phase === 'welcome' ? 'CONTINUE' : 'START MISSION'}
+        </button>
       </motion.div>
     </motion.div>
   );

@@ -107,11 +107,6 @@ export default function Splash({ onContinue }: SplashProps) {
           {/* Corner decorations - top right */}
           <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
 
-          {/* Corner decorations - bottom left */}
-          <div className="absolute bottom-[4px] left-[4px] w-3 h-3 border-b-2 border-l-2 border-yellow" />
-
-          {/* Corner decorations - bottom right */}
-          <div className="absolute bottom-[4px] right-[4px] w-3 h-3 border-b-2 border-r-2 border-yellow" />
 
           <PixelatedImage
             src="/images/intro-pilots.png"
