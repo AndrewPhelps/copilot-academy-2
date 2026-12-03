@@ -11,7 +11,7 @@ interface SplashProps {
 // Timing constants (in seconds)
 const LOGO_DELAY = 0.5;
 const CONTENT_DELAY = 1.5;
-const CONTENT_SLIDE_DURATION = 0.5;
+const CONTENT_SLIDE_DURATION = 0.1;
 const TYPING_START_DELAY = CONTENT_DELAY + CONTENT_SLIDE_DURATION + 0.3;
 
 const BUTTON_TEXT = 'ACCEPT THE CHALLENGE';
@@ -79,11 +79,10 @@ export default function Splash({ onContinue }: SplashProps) {
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: -30 }}
         transition={{
-          duration: CONTENT_SLIDE_DURATION,
-          delay: CONTENT_DELAY,
-          ease: [0.4, 0, 0.2, 1],
+          y: { duration: 0.25, delay: CONTENT_DELAY, ease: "circOut" },
+          opacity: { duration: 0.1, delay: CONTENT_DELAY },
         }}
-        className="w-full bg-black/25"
+        className="w-full bg-black/50"
       >
         {/* Image container with border and corner decorations */}
         <div className="relative border border-b-0 border-yellow">
