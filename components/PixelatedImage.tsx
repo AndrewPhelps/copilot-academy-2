@@ -6,6 +6,7 @@ interface PixelatedImageProps {
   src: string;
   alt: string;
   className?: string;
+  style?: React.CSSProperties;
   startDelay?: number; // ms before starting depixelation
   duration?: number; // ms for full depixelation
   initialGrain?: number; // starting pixel size (higher = more pixelated)
@@ -15,6 +16,7 @@ export default function PixelatedImage({
   src,
   alt,
   className = '',
+  style,
   startDelay = 0,
   duration = 800,
   initialGrain = 32,
@@ -60,8 +62,11 @@ export default function PixelatedImage({
 
     // Set canvas size to match image aspect ratio
     const rect = canvas.getBoundingClientRect();
-    const width = rect.width;
+    const width = rect.width || img.width;
     const height = (img.height / img.width) * width;
+
+    // Guard against zero dimensions
+    if (width <= 0 || height <= 0) return;
 
     canvas.width = width;
     canvas.height = height;
@@ -78,6 +83,9 @@ export default function PixelatedImage({
     const renderPixelated = (grain: number) => {
       const dx = Math.round(width / grain);
       const dy = Math.round(height / grain);
+
+      // Guard against zero dimensions
+      if (dx <= 0 || dy <= 0 || width <= 0 || height <= 0) return;
 
       context.clearRect(0, 0, width, height);
       offscreenContext.clearRect(0, 0, width, height);
@@ -134,18 +142,18 @@ export default function PixelatedImage({
   }, [isLoaded, startDelay, duration, initialGrain]);
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className}`} style={style}>
       {/* Canvas for pixelation effect */}
       <canvas
         ref={canvasRef}
-        className={`w-full block ${isComplete ? 'hidden' : ''}`}
+        className={`w-full h-full block object-cover ${isComplete ? 'hidden' : ''}`}
         style={{ imageRendering: 'pixelated' }}
       />
       {/* Original image shown after animation completes */}
       <img
         src={src}
         alt={alt}
-        className={`w-full block ${isComplete ? '' : 'hidden'}`}
+        className={`w-full h-full block object-cover ${isComplete ? '' : 'hidden'}`}
       />
     </div>
   );

@@ -28,7 +28,7 @@ export const assignments: Assignment[] = [
     ],
     inputLabel: "Enter Your Answer",
     buttonText: "Continue",
-    image: "/images/laptop.png",
+    image: "/images/assignment-1.png",
   },
   {
     number: 2,
@@ -42,7 +42,7 @@ export const assignments: Assignment[] = [
     correctAnswers: ["recall"],
     inputLabel: "Enter Your Answer",
     buttonText: "Continue",
-    image: "/images/hotspot-recall.png",
+    image: "/images/assignment-2.png",
   },
   {
     number: 3,
@@ -66,7 +66,7 @@ export const assignments: Assignment[] = [
     ],
     inputLabel: "Enter Your Answer",
     buttonText: "Continue",
-    image: "/images/logos.png",
+    image: "/images/assignment-3.png",
   },
   {
     number: 4,
@@ -79,7 +79,7 @@ export const assignments: Assignment[] = [
     correctAnswers: ["30", "$30", "30.00", "$30.00"],
     inputLabel: "Enter a Cost",
     buttonText: "Continue",
-    image: "/images/card-front.png",
+    image: "/images/assignment-4.png",
   },
   {
     number: 5,
@@ -90,10 +90,10 @@ export const assignments: Assignment[] = [
       "Like a flight engineer with a keen, watchful eye, I spot what you've missed and help you reply.",
       "I boost your momentum, reduce all the drag — With smart recommendations, you're never off track.",
     ],
-    correctAnswers: ["click to do", "click-to-do", "clicktodo"],
+    correctAnswers: ["click to do", "click-to-do", "clicktodo", "click todo"],
     inputLabel: "Enter Your Answer",
     buttonText: "Continue",
-    image: "/images/hotspot-checklist.png",
+    image: "/images/assignment-5.png",
   },
   {
     number: 6,
@@ -108,6 +108,6 @@ export const assignments: Assignment[] = [
     correctAnswers: ["live translation", "livetranslation"],
     inputLabel: "Enter Your Answer",
     buttonText: "Complete Mission",
-    image: "/images/astronauts-cutout.png",
+    image: "/images/assignment-6.png",
   },
 ];

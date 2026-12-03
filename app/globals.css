@@ -128,6 +128,15 @@ h1, h2, h3, h4, h5, h6 {
   cursor: not-allowed;
 }
 
+/* Auto-play chevron animation (for correct answer state) */
+.btn-yellow-ghost.btn-active::before {
+  opacity: 0.125;
+}
+
+.btn-yellow-ghost.btn-active:hover::before {
+  opacity: 0.25;
+}
+
 /* Form Inputs */
 .input-field {
   background-color: white;
@@ -328,3 +337,75 @@ h1, h2, h3, h4, h5, h6 {
 .pixelate-image {
   will-change: filter, transform;
 }
+
+/* Flip card styles */
+.flip-card {
+  perspective: 1000px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.flip-card:hover .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+/* Pulsing hotspot */
+.hotspot {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: rgba(255, 204, 0, 0.3);
+  border: 2px solid var(--primary-yellow);
+  cursor: pointer;
+  animation: hotspot-pulse 2s infinite;
+}
+
+.hotspot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  background-color: var(--primary-yellow);
+  border-radius: 50%;
+}
+
+@keyframes hotspot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+

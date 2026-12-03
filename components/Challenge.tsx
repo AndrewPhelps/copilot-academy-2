@@ -1,61 +1,95 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, type Variants } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Assignment } from '@/lib/assignments';
+import PixelatedImage from './PixelatedImage';
+import FlipCard from './FlipCard';
+import PulsingHotspot from './PulsingHotspot';
 
 interface ChallengeProps {
   assignment: Assignment;
   onComplete: (challengeNumber: number) => void;
+  missionStartTime: number;
 }
 
-const containerVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    clipPath: 'circle(0% at 50% 50%)',
-  },
-  visible: {
-    opacity: 1,
-    clipPath: 'circle(100% at 50% 50%)',
-    transition: {
-      clipPath: { duration: 0.6, ease: [0.4, 0, 0.2, 1] },
-      opacity: { duration: 0.3 },
-    },
-  },
-  exit: {
-    opacity: 0,
-    clipPath: 'circle(0% at 50% 50%)',
-    transition: {
-      clipPath: { duration: 0.4, ease: [0.4, 0, 1, 1] },
-      opacity: { duration: 0.3, delay: 0.1 },
-    },
-  },
+const DEPIXELATE_DELAY = 200; // ms before starting depixelation
+const DEPIXELATE_DURATION = 600; // ms for full depixelation
+
+const TYPING_SPEED = 30; // ms per character
+
+// Format seconds as MM:SS
+const formatTime = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-const contentVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.4,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] },
-  },
-};
-
-export default function Challenge({ assignment, onComplete }: ChallengeProps) {
+export default function Challenge({ assignment, onComplete, missionStartTime }: ChallengeProps) {
   const [answer, setAnswer] = useState('');
   const [isCorrect, setIsCorrect] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [typedHint, setTypedHint] = useState('');
+  const [imageKey, setImageKey] = useState(0); // Force re-render of PixelatedImage
+  const [typedHeading, setTypedHeading] = useState('');
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const hintIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const headingText = `ASSIGNMENT #${assignment.number}`;
+
+  // Reset state when assignment changes
+  useEffect(() => {
+    setAnswer('');
+    setIsCorrect(false);
+    setShowHint(false);
+    setTypedHint('');
+    setImageKey(prev => prev + 1); // Force new pixelation animation
+    setTypedHeading(''); // Reset typed heading
+    if (hintIntervalRef.current) {
+      clearInterval(hintIntervalRef.current);
+    }
+
+    // Start mission timer (calculates from global start time)
+    const updateElapsed = () => {
+      const elapsed = Math.floor((Date.now() - missionStartTime) / 1000);
+      setElapsedSeconds(elapsed);
+    };
+    updateElapsed(); // Set initial value immediately
+
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    timerRef.current = setInterval(updateElapsed, 1000);
+
+    // Start typing heading after a brief delay
+    const startDelay = setTimeout(() => {
+      let charIndex = 0;
+      const typingInterval = setInterval(() => {
+        if (charIndex < headingText.length) {
+          setTypedHeading(headingText.slice(0, charIndex + 1));
+          charIndex++;
+        } else {
+          clearInterval(typingInterval);
+        }
+      }, TYPING_SPEED);
+
+      return () => clearInterval(typingInterval);
+    }, 200);
+
+    // Focus input after a brief delay for animation
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 600);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(startDelay);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [assignment.number, headingText, missionStartTime]);
 
   // Check answer
   useEffect(() => {
@@ -65,6 +99,31 @@ export default function Challenge({ assignment, onComplete }: ChallengeProps) {
     );
     setIsCorrect(correct);
   }, [answer, assignment.correctAnswers]);
+
+  // Hint typing effect
+  useEffect(() => {
+    if (!showHint || !assignment.hint) return;
+
+    const hintText = `//: ${assignment.hint.toUpperCase()}`;
+    let charIndex = 0;
+
+    hintIntervalRef.current = setInterval(() => {
+      if (charIndex < hintText.length) {
+        setTypedHint(hintText.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        if (hintIntervalRef.current) {
+          clearInterval(hintIntervalRef.current);
+        }
+      }
+    }, TYPING_SPEED);
+
+    return () => {
+      if (hintIntervalRef.current) {
+        clearInterval(hintIntervalRef.current);
+      }
+    };
+  }, [showHint, assignment.hint]);
 
   const handleSubmit = () => {
     if (isCorrect) {
@@ -80,155 +139,305 @@ export default function Challenge({ assignment, onComplete }: ChallengeProps) {
 
   return (
     <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      className="w-full max-w-4xl mx-auto px-6"
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{
+        opacity: 0,
+        y: -120,
+        transition: {
+          y: { duration: 0.25, ease: "circOut" },
+          opacity: { duration: 0.2 },
+        }
+      }}
+      transition={{
+        y: { duration: 0.25, ease: "circOut" },
+        opacity: { duration: 0.2 },
+      }}
+      className="relative z-10 w-full max-w-5xl mx-auto px-6 flex flex-col items-center pt-4"
     >
-      <motion.div
-        variants={contentVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid md:grid-cols-2 gap-8 items-center"
-      >
-        {/* Left: Image */}
+      {/* Two-column layout with overlapping windows */}
+      <div className="w-full relative -mt-24">
+        {/* Image window - positioned to overlap text window */}
         <motion.div
-          variants={itemVariants}
-          className="relative"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1, duration: 0.3 }}
+          className="absolute left-[-20px] top-[40px] w-[340px] h-[340px] z-20 hidden md:block"
+          style={{ marginRight: '-40px' }}
         >
-          <motion.div
-            className="relative overflow-hidden rounded-lg"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            <img
+          <div className="w-full h-full bg-black/25 border border-yellow relative">
+            {/* Corner decorations */}
+            <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
+            <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
+            <div className="absolute bottom-[4px] left-[4px] w-3 h-3 border-b-2 border-l-2 border-yellow" />
+            <div className="absolute bottom-[4px] right-[4px] w-3 h-3 border-b-2 border-r-2 border-yellow" />
+
+            {/* Pixelated Image - no padding */}
+            <PixelatedImage
+              key={`${assignment.number}-${imageKey}`}
               src={assignment.image}
-              alt={`Challenge ${assignment.number}`}
-              className="w-full h-auto max-h-[400px] object-contain mx-auto"
+              alt={`Assignment ${assignment.number}`}
+              className="w-full h-full"
+              startDelay={DEPIXELATE_DELAY}
+              duration={DEPIXELATE_DURATION}
+              initialGrain={24}
             />
-            {/* Glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-t from-yellow/10 to-transparent pointer-events-none" />
-          </motion.div>
+
+            {/* Flip cards overlay for assignment 4 */}
+            {assignment.number === 4 && (
+              <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 flex justify-between px-4">
+                <FlipCard
+                  frontImage="/images/card-front.png"
+                  backImage="/images/card-3squared.png"
+                  frontAlt="Mystery card"
+                  backAlt="3 squared"
+                  size={90}
+                />
+                <FlipCard
+                  frontImage="/images/card-front.png"
+                  backImage="/images/card-x10.png"
+                  frontAlt="Mystery card"
+                  backAlt="times 10"
+                  size={90}
+                />
+                <FlipCard
+                  frontImage="/images/card-front.png"
+                  backImage="/images/card-div3.png"
+                  frontAlt="Mystery card"
+                  backAlt="divided by 3"
+                  size={90}
+                />
+              </div>
+            )}
+
+            {/* Pulsing hotspots for assignment 5 */}
+            {assignment.number === 5 && (
+              <>
+                <PulsingHotspot
+                  revealImage="/images/hotspot-recall.png"
+                  revealAlt="Recall icon"
+                  position={{ top: '19%', left: '20%' }}
+                />
+                <PulsingHotspot
+                  revealImage="/images/hotspot-checklist.png"
+                  revealAlt="Checklist icon"
+                  position={{ top: '37%', left: '46%' }}
+                />
+              </>
+            )}
+          </div>
         </motion.div>
 
-        {/* Right: Content */}
-        <motion.div variants={itemVariants} className="space-y-6">
-          {/* Challenge header */}
-          <motion.div variants={itemVariants}>
-            <span
-              className="text-yellow/60 text-sm tracking-widest"
+        {/* Text/form window - offset to allow image overlap */}
+        <div className="w-full md:pl-[300px]">
+          {/* Main content area */}
+          <div className="w-full bg-black/75 relative border border-b-0 border-yellow py-12 px-16">
+            {/* Corner decorations - top */}
+            <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
+            <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
+
+            {/* Meta text */}
+            <div
+              className="text-yellow text-xs mb-4 opacity-60"
               style={{ fontFamily: 'var(--font-space-mono)' }}
             >
-              MISSION {assignment.number} OF 6
-            </span>
-            <h2
-              className="text-3xl md:text-4xl text-yellow mt-1"
-              style={{ fontFamily: 'var(--font-bebas)', letterSpacing: '0.05em' }}
+              //: ASSIGNMENT {assignment.number} OF 6
+            </div>
+
+            {/* Typing heading */}
+            <h1
+              className="text-2xl md:text-3xl text-yellow tracking-wider mb-6 min-h-[2.5rem] font-bold"
+              style={{ fontFamily: 'var(--font-space-mono)', letterSpacing: '0.05em' }}
             >
-              {assignment.title.toUpperCase()}
-            </h2>
-          </motion.div>
-
-          {/* Riddle */}
-          <motion.div
-            variants={itemVariants}
-            className="space-y-3"
-          >
-            {assignment.riddle.map((line, index) => (
-              <motion.p
-                key={index}
-                variants={itemVariants}
-                className="text-white/90 italic"
-                style={{
-                  fontFamily: 'var(--font-space-mono)',
-                  fontSize: '16px',
-                  lineHeight: 1.6,
-                }}
-              >
-                {line}
-              </motion.p>
-            ))}
-          </motion.div>
-
-          {/* Answer input */}
-          <motion.div variants={itemVariants}>
-            <label
-              className="block mb-2 text-yellow"
-              style={{ fontFamily: 'var(--font-bebas)', letterSpacing: '0.05em' }}
-            >
-              {assignment.inputLabel.toUpperCase()}
-            </label>
-            <input
-              type="text"
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              onKeyDown={handleKeyDown}
-              className="input-field"
-              placeholder="Type your answer..."
-              autoFocus
-            />
-          </motion.div>
-
-          {/* Hint */}
-          {assignment.hint && (
-            <motion.div variants={itemVariants}>
-              {!showHint ? (
-                <motion.button
-                  onClick={() => setShowHint(true)}
-                  className="text-yellow/60 text-sm hover:text-yellow transition-colors"
-                  style={{ fontFamily: 'var(--font-space-mono)' }}
-                  whileHover={{ x: 5 }}
-                >
-                  → Need a hint?
-                </motion.button>
-              ) : (
-                <motion.p
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  className="text-yellow/80 text-sm"
-                  style={{ fontFamily: 'var(--font-space-mono)' }}
-                >
-                  {assignment.hint}
-                </motion.p>
+              {typedHeading}
+              {typedHeading.length < headingText.length && (
+                <span
+                  className="inline-block w-[0.5em] h-[1em] ml-[2px] align-middle"
+                  style={{ backgroundColor: 'var(--primary-yellow)' }}
+                />
               )}
-            </motion.div>
-          )}
+            </h1>
 
-          {/* Submit button - only shows when correct */}
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{
-              opacity: isCorrect ? 1 : 0,
-              height: isCorrect ? 'auto' : 0,
-            }}
-            transition={{ duration: 0.3 }}
+            {/* Mobile image - only show on small screens */}
+            <div className="md:hidden mb-6 flex justify-center">
+              <div className="w-[200px] h-[200px] bg-black/90 border border-yellow relative">
+                <div className="absolute top-[4px] left-[4px] w-2 h-2 border-t-2 border-l-2 border-yellow" />
+                <div className="absolute top-[4px] right-[4px] w-2 h-2 border-t-2 border-r-2 border-yellow" />
+                <div className="absolute bottom-[4px] left-[4px] w-2 h-2 border-b-2 border-l-2 border-yellow" />
+                <div className="absolute bottom-[4px] right-[4px] w-2 h-2 border-b-2 border-r-2 border-yellow" />
+                <PixelatedImage
+                  key={`mobile-${assignment.number}-${imageKey}`}
+                  src={assignment.image}
+                  alt={`Assignment ${assignment.number}`}
+                  className="w-full h-full"
+                  startDelay={DEPIXELATE_DELAY}
+                  duration={DEPIXELATE_DURATION}
+                  initialGrain={16}
+                />
+
+                {/* Flip cards overlay for assignment 4 (mobile) */}
+                {assignment.number === 4 && (
+                  <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 flex justify-between px-2">
+                    <FlipCard
+                      frontImage="/images/card-front.png"
+                      backImage="/images/card-3squared.png"
+                      frontAlt="Mystery card"
+                      backAlt="3 squared"
+                      size={55}
+                    />
+                    <FlipCard
+                      frontImage="/images/card-front.png"
+                      backImage="/images/card-x10.png"
+                      frontAlt="Mystery card"
+                      backAlt="times 10"
+                      size={55}
+                    />
+                    <FlipCard
+                      frontImage="/images/card-front.png"
+                      backImage="/images/card-div3.png"
+                      frontAlt="Mystery card"
+                      backAlt="divided by 3"
+                      size={55}
+                    />
+                  </div>
+                )}
+
+                {/* Pulsing hotspots for assignment 5 (mobile) */}
+                {assignment.number === 5 && (
+                  <>
+                    <PulsingHotspot
+                      revealImage="/images/hotspot-recall.png"
+                      revealAlt="Recall icon"
+                      position={{ top: '15%', left: '5%' }}
+                    />
+                    <PulsingHotspot
+                      revealImage="/images/hotspot-checklist.png"
+                      revealAlt="Checklist icon"
+                      position={{ top: '35%', left: '40%' }}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Riddle */}
+            <div className="space-y-3 mb-6">
+              {assignment.riddle.map((line, index) => (
+                <p
+                  key={index}
+                  className="text-yellow text-sm leading-relaxed"
+                  style={{ fontFamily: 'var(--font-space-mono)' }}
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
+
+            {/* Answer input */}
+            <div className="mb-4">
+              <div
+                className="text-yellow text-sm mb-2"
+                style={{ fontFamily: 'var(--font-space-mono)' }}
+              >
+                {assignment.inputLabel}:
+              </div>
+              <div className="relative">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Type your answer..."
+                  className="bg-transparent border border-yellow/50 text-yellow px-3 py-2 text-sm w-full focus:border-yellow focus:outline-none pr-10"
+                  style={{ fontFamily: 'var(--font-space-mono)' }}
+                  autoComplete="off"
+                />
+                {/* Checkmark indicator */}
+                <AnimatePresence>
+                  {isCorrect && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.5 }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-yellow"
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Hint - styled like meta text */}
+            {assignment.hint && (
+              <div className="mb-4 min-h-[1.5rem]">
+                {!showHint ? (
+                  <button
+                    onClick={() => setShowHint(true)}
+                    className="text-yellow text-xs leading-6 opacity-60 hover:opacity-100 transition-opacity"
+                    style={{ fontFamily: 'var(--font-space-mono)' }}
+                  >
+                    //: NEED A HINT?
+                  </button>
+                ) : (
+                  <div
+                    className="text-yellow text-xs leading-6 opacity-60"
+                    style={{ fontFamily: 'var(--font-space-mono)' }}
+                  >
+                    {typedHint}
+                    {typedHint.length < `//: ${assignment.hint.toUpperCase()}`.length && (
+                      <span
+                        className="inline-block w-[0.5em] h-[1em] ml-[2px] align-middle"
+                        style={{ backgroundColor: 'var(--primary-yellow)' }}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Ghost button */}
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!isCorrect}
+            className={`btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed relative ${isCorrect ? 'btn-active' : ''}`}
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
           >
-            <motion.button
-              onClick={handleSubmit}
-              className="btn-yellow w-full text-xl"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              initial={{ y: 10 }}
-              animate={{ y: 0 }}
-            >
-              {assignment.buttonText.toUpperCase()}
-            </motion.button>
-          </motion.div>
-
-          {/* Correct indicator */}
-          {isCorrect && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-green-400 text-sm text-center"
-              style={{ fontFamily: 'var(--font-space-mono)' }}
-            >
-              ✓ Correct! Press Enter or click to continue.
-            </motion.p>
-          )}
-        </motion.div>
-      </motion.div>
+            {/* Invisible text to maintain button height */}
+            <span className="invisible">{assignment.buttonText.toUpperCase()}</span>
+            {/* Mission timer when not correct, button text when correct */}
+            <AnimatePresence mode="wait">
+              {isCorrect ? (
+                <motion.span
+                  key="button-text"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  {assignment.buttonText.toUpperCase()}
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="mission-time"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 0.5 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  MISSION TIME: {formatTime(elapsedSeconds)}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
+      </div>
     </motion.div>
   );
 }

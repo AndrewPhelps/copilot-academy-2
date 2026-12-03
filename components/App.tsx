@@ -8,7 +8,6 @@ import Splash from './Splash';
 import Registration from './Registration';
 import Challenge from './Challenge';
 import Results from './Results';
-import Celebration from './Celebration';
 import { assignments } from '@/lib/assignments';
 
 export type AppState =
@@ -48,8 +47,6 @@ export default function App() {
     completionTimes: {},
     endTime: null,
   });
-  const [showCelebration, setShowCelebration] = useState(false);
-  const [isBigCelebration, setIsBigCelebration] = useState(false);
 
   // Get current challenge number (0 for registration/splash, 7 for results)
   const getCurrentChallengeNumber = useCallback((): number => {
@@ -85,21 +82,14 @@ export default function App() {
       },
     }));
 
-    // Show celebration
+    // Move to next state
     const isLastChallenge = challengeNumber === 6;
-    setIsBigCelebration(isLastChallenge);
-    setShowCelebration(true);
-
-    // After celebration, move to next state
-    setTimeout(() => {
-      setShowCelebration(false);
-      if (isLastChallenge) {
-        setSession(prev => ({ ...prev, endTime: Date.now() }));
-        setState('results');
-      } else {
-        setState(`challenge-${challengeNumber + 1}` as AppState);
-      }
-    }, isLastChallenge ? 2500 : 1500);
+    if (isLastChallenge) {
+      setSession(prev => ({ ...prev, endTime: Date.now() }));
+      setState('results');
+    } else {
+      setState(`challenge-${challengeNumber + 1}` as AppState);
+    }
   }, []);
 
   // Handle restart
@@ -157,8 +147,8 @@ export default function App() {
               opacity: 0,
               y: -100,
               transition: {
-                y: { duration: 0.25, delay: 0.3, ease: "circOut" },
-                opacity: { duration: 0.15, delay: 0.3 },
+                y: { duration: 0.25, ease: "circOut" },
+                opacity: { duration: 0.2 },
               }
             }}
             transition={{
@@ -205,6 +195,7 @@ export default function App() {
               key={state}
               assignment={getCurrentAssignment()!}
               onComplete={handleChallengeComplete}
+              missionStartTime={session.startTime!}
             />
           )}
 
@@ -219,8 +210,6 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* Celebration overlay */}
-      <Celebration show={showCelebration} isBig={isBigCelebration} />
     </div>
   );
 }

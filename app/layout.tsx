@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`h-full ${bebasNeue.variable} ${spaceMono.variable}`}>
-      <body className="min-h-full bg-dark text-yellow overflow-x-hidden">{children}</body>
+      <body className="min-h-full bg-black text-yellow overflow-x-hidden">{children}</body>
     </html>
   );
 }

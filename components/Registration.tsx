@@ -17,7 +17,7 @@ const WELCOME_TITLE = 'WELCOME TO COPILOT ACADEMY';
 const WELCOME_BODY = `Being a successful Flight Operations Officer means properly identifying strengths of your crew and systems.
 
 This experience will assess your technical knowledge and puzzle solving abilities. Good Luck!`;
-const META_TEXT = '<INCOMING TRANSMISSION [MISSION CONTROL] ENCRYPTION: SECURE>';
+const META_TEXT = '//: INCOMING TRANSMISSION [MISSION CONTROL] ENCRYPTION: SECURE';
 const TEAM_NAME_PROMPT = 'Enter Team Name:   ';
 const TEAM_MEMBERS_PROMPT = 'Enter Team Members:';
 
@@ -30,10 +30,10 @@ export default function Registration({ onComplete }: RegistrationProps) {
   // Welcome phase state
   const [typedTitle, setTypedTitle] = useState('');
   const [typedBody, setTypedBody] = useState('');
-  const [typedMeta, setTypedMeta] = useState('');
   const [typedPrompt, setTypedPrompt] = useState('');
   const [showCursor, setShowCursor] = useState(false);
-  const [typingPhase, setTypingPhase] = useState<'meta' | 'title' | 'body' | 'prompt' | 'input'>('meta');
+  const [showMeta, setShowMeta] = useState(false);
+  const [typingPhase, setTypingPhase] = useState<'title' | 'body' | 'prompt' | 'input'>('title');
   const [teamName, setTeamName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -48,59 +48,50 @@ export default function Registration({ onComplete }: RegistrationProps) {
     if (phase !== 'welcome') return;
 
     const startTypingTimer = setTimeout(() => {
+      // Show meta text with fade animation
+      setShowMeta(true);
       setShowCursor(true);
-      let metaIndex = 0;
 
-      const metaInterval = setInterval(() => {
-        if (metaIndex < META_TEXT.length) {
-          setTypedMeta(META_TEXT.slice(0, metaIndex + 1));
-          metaIndex++;
-        } else {
-          clearInterval(metaInterval);
-          setTimeout(() => {
-            setTypingPhase('title');
-            let titleIndex = 0;
-            const titleInterval = setInterval(() => {
-              if (titleIndex < WELCOME_TITLE.length) {
-                setTypedTitle(WELCOME_TITLE.slice(0, titleIndex + 1));
-                titleIndex++;
-              } else {
-                clearInterval(titleInterval);
-                setTimeout(() => {
-                  setTypingPhase('body');
-                  let bodyIndex = 0;
-                  const bodyInterval = setInterval(() => {
-                    if (bodyIndex < WELCOME_BODY.length) {
-                      setTypedBody(WELCOME_BODY.slice(0, bodyIndex + 1));
-                      bodyIndex++;
-                    } else {
-                      clearInterval(bodyInterval);
-                      setTimeout(() => {
-                        setTypingPhase('prompt');
-                        let promptIndex = 0;
-                        const promptInterval = setInterval(() => {
-                          if (promptIndex < TEAM_NAME_PROMPT.length) {
-                            setTypedPrompt(TEAM_NAME_PROMPT.slice(0, promptIndex + 1));
-                            promptIndex++;
-                          } else {
-                            clearInterval(promptInterval);
-                            setTypingPhase('input');
-                            setTimeout(() => {
-                              inputRef.current?.focus();
-                            }, 100);
-                          }
-                        }, TYPING_SPEED);
-                      }, 300);
-                    }
-                  }, TYPING_SPEED);
-                }, 300);
-              }
-            }, TYPING_SPEED);
-          }, 300);
-        }
-      }, TYPING_SPEED);
-
-      return () => clearInterval(metaInterval);
+      // Start typing title after a brief pause
+      setTimeout(() => {
+        let titleIndex = 0;
+        const titleInterval = setInterval(() => {
+          if (titleIndex < WELCOME_TITLE.length) {
+            setTypedTitle(WELCOME_TITLE.slice(0, titleIndex + 1));
+            titleIndex++;
+          } else {
+            clearInterval(titleInterval);
+            setTimeout(() => {
+              setTypingPhase('body');
+              let bodyIndex = 0;
+              const bodyInterval = setInterval(() => {
+                if (bodyIndex < WELCOME_BODY.length) {
+                  setTypedBody(WELCOME_BODY.slice(0, bodyIndex + 1));
+                  bodyIndex++;
+                } else {
+                  clearInterval(bodyInterval);
+                  setTimeout(() => {
+                    setTypingPhase('prompt');
+                    let promptIndex = 0;
+                    const promptInterval = setInterval(() => {
+                      if (promptIndex < TEAM_NAME_PROMPT.length) {
+                        setTypedPrompt(TEAM_NAME_PROMPT.slice(0, promptIndex + 1));
+                        promptIndex++;
+                      } else {
+                        clearInterval(promptInterval);
+                        setTypingPhase('input');
+                        setTimeout(() => {
+                          inputRef.current?.focus();
+                        }, 100);
+                      }
+                    }, TYPING_SPEED);
+                  }, 300);
+                }
+              }, TYPING_SPEED);
+            }, 300);
+          }
+        }, TYPING_SPEED);
+      }, 300);
     }, (CONTENT_APPEAR_DELAY + TYPING_START_DELAY) * 1000);
 
     return () => {
@@ -175,7 +166,14 @@ export default function Registration({ onComplete }: RegistrationProps) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, y: -50, transition: { duration: 0.3 } }}
+      exit={{
+        opacity: 0,
+        y: -120,
+        transition: {
+          y: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+          opacity: { duration: 0.25 },
+        }
+      }}
       className="relative z-10 w-full max-w-3xl mx-auto px-6 flex flex-col items-center justify-center min-h-screen"
     >
       {/* Content box with border and corner decorations */}
@@ -202,19 +200,16 @@ export default function Registration({ onComplete }: RegistrationProps) {
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
               >
-                {/* Meta text */}
-                <div
-                  className="text-yellow text-xs mb-4 opacity-60"
+                {/* Meta text - fades in */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: showMeta ? 0.6 : 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="text-yellow text-xs mb-4"
                   style={{ fontFamily: 'var(--font-space-mono)' }}
                 >
-                  {typedMeta}
-                  {showCursor && typingPhase === 'meta' && (
-                    <span
-                      className="inline-block w-[0.4em] h-[0.9em] ml-[2px] align-middle"
-                      style={{ backgroundColor: 'var(--primary-yellow)' }}
-                    />
-                  )}
-                </div>
+                  {META_TEXT}
+                </motion.div>
 
                 {/* Welcome Title */}
                 <h1
@@ -288,7 +283,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
                   className="text-yellow text-xs mb-4 opacity-60"
                   style={{ fontFamily: 'var(--font-space-mono)' }}
                 >
-                  TEAM: {teamName.toUpperCase()}
+                  //: TEAM: {teamName.toUpperCase()}
                 </div>
 
                 {/* Members prompt */}
@@ -307,13 +302,12 @@ export default function Registration({ onComplete }: RegistrationProps) {
 
                 {/* Members form - inputs only, button is outside */}
                 <div>
-                  <AnimatePresence>
+                  <AnimatePresence mode="sync">
                     {membersTypingComplete && members.map((member, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.2, delay: index * 0.05 }}
                         className="mb-4"
                         style={{ fontFamily: 'var(--font-space-mono)' }}
@@ -400,7 +394,12 @@ export default function Registration({ onComplete }: RegistrationProps) {
             (phase === 'welcome' && (typingPhase !== 'input' || teamName.trim().length === 0)) ||
             (phase === 'members' && (!membersTypingComplete || !hasValidMember))
           }
-          className="btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed"
+          className={`btn-yellow-ghost w-full disabled:opacity-40 disabled:cursor-not-allowed ${
+            (phase === 'welcome' && typingPhase === 'input' && teamName.trim().length > 0) ||
+            (phase === 'members' && membersTypingComplete && hasValidMember)
+              ? 'btn-active'
+              : ''
+          }`}
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
         >
           {phase === 'welcome' ? 'CONTINUE' : 'START MISSION'}

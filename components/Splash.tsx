@@ -13,7 +13,7 @@ const LOGO_DELAY = 0.5;
 const CONTENT_DELAY = 1.5;
 const TYPING_START_DELAY = CONTENT_DELAY + 0.3;
 
-const BUTTON_TEXT = 'ACCEPT THE CHALLENGE';
+const BUTTON_TEXT = 'ACCEPT YOUR MISSION';
 const TYPING_SPEED = 50; // ms per character
 const DEPIXELATE_DURATION = 800; // ms for pixelation to clear
 
@@ -62,7 +62,7 @@ export default function Splash({ onContinue }: SplashProps) {
           y: -60,
           transition: {
             y: { duration: 0.25, ease: "circOut" },
-            opacity: { duration: 0.15 },
+            opacity: { duration: 0.2 },
           }
         }}
         transition={{
@@ -89,8 +89,8 @@ export default function Splash({ onContinue }: SplashProps) {
           opacity: 0,
           y: -120,
           transition: {
-            y: { duration: 0.25, delay: 0.15, ease: "circOut" },
-            opacity: { duration: 0.15, delay: 0.15 },
+            y: { duration: 0.25, ease: "circOut" },
+            opacity: { duration: 0.2 },
           }
         }}
         transition={{
@@ -122,7 +122,7 @@ export default function Splash({ onContinue }: SplashProps) {
         <button
           onClick={onContinue}
           disabled={!typingComplete}
-          className="btn-yellow-ghost w-full disabled:opacity-100"
+          className={`btn-yellow-ghost w-full disabled:opacity-100 ${typingComplete ? 'btn-active' : ''}`}
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
         >
           {/* Invisible text to maintain button height */}
