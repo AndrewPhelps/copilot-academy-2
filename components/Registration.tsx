@@ -251,7 +251,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
           opacity: { duration: 0.25 },
         }
       }}
-      className="relative z-10 w-full max-w-3xl mx-auto px-6 flex flex-col items-center justify-center min-h-screen"
+      className="relative z-10 w-full max-w-3xl mx-auto px-6 flex flex-col items-center pt-32 pb-8 min-h-screen"
     >
       {/* Content box with border and corner decorations */}
       <motion.div
@@ -264,7 +264,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
         className="w-full"
       >
         {/* Main content area */}
-        <div className="w-full bg-black/75 relative border border-b-0 border-yellow p-12 min-h-[480px]">
+        <div className="w-full bg-black/75 relative border border-b-0 border-yellow p-12">
           {/* Corner decorations - top */}
           <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
           <div className="absolute top-[4px] right-[4px] w-3 h-3 border-t-2 border-r-2 border-yellow" />
@@ -379,6 +379,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
 
                 {/* Members form - inputs only, button is outside */}
                 <div>
+                  <div className="max-h-[40vh] overflow-y-auto pr-2 -mr-2">
                   <AnimatePresence mode="sync">
                     {membersTypingComplete && members.map((member, index) => (
                       <motion.div
@@ -444,6 +445,7 @@ export default function Registration({ onComplete }: RegistrationProps) {
                       </motion.div>
                     ))}
                   </AnimatePresence>
+                  </div>
 
                   {membersTypingComplete && (
                     <div className="mt-6">
