@@ -74,8 +74,8 @@ export default function PixelatedImage({
     offscreen.height = height;
 
     // Disable image smoothing for pixelated effect
-    context.msImageSmoothingEnabled = false;
     context.imageSmoothingEnabled = false;
+    (context as any).msImageSmoothingEnabled = false;
     (context as any).mozImageSmoothingEnabled = false;
     (context as any).webkitImageSmoothingEnabled = false;
 
