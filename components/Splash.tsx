@@ -11,8 +11,7 @@ interface SplashProps {
 // Timing constants (in seconds)
 const LOGO_DELAY = 0.5;
 const CONTENT_DELAY = 1.5;
-const CONTENT_SLIDE_DURATION = 0.1;
-const TYPING_START_DELAY = CONTENT_DELAY + CONTENT_SLIDE_DURATION + 0.3;
+const TYPING_START_DELAY = CONTENT_DELAY + 0.3;
 
 const BUTTON_TEXT = 'ACCEPT THE CHALLENGE';
 const TYPING_SPEED = 50; // ms per character
@@ -50,17 +49,25 @@ export default function Splash({ onContinue }: SplashProps) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.5 } }}
+      exit={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
       className="relative z-10 w-full max-w-4xl mx-auto px-6 flex flex-col min-h-screen"
     >
-      {/* Microsoft + Dell Tech logos - quick slide up */}
+      {/* Microsoft + Dell Tech logos - quick slide up, exits first */}
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
+        exit={{
+          opacity: 0,
+          y: -60,
+          transition: {
+            y: { duration: 0.25, ease: "circOut" },
+            opacity: { duration: 0.15 },
+          }
+        }}
         transition={{
-          duration: 0.5,
-          delay: LOGO_DELAY,
-          ease: [0.4, 0, 0.2, 1],
+          y: { duration: 0.25, delay: LOGO_DELAY, ease: "circOut" },
+          opacity: { duration: 0.1, delay: LOGO_DELAY },
         }}
         className="pt-8"
       >
@@ -74,18 +81,26 @@ export default function Splash({ onContinue }: SplashProps) {
       {/* Spacer to push content to center */}
       <div className="flex-1" />
 
-      {/* Intro pilots image + button as unified element - quick slide up */}
+      {/* Intro pilots image + button as unified element - quick slide up, exits after logo */}
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: -30 }}
+        exit={{
+          opacity: 0,
+          y: -120,
+          transition: {
+            y: { duration: 0.25, delay: 0.15, ease: "circOut" },
+            opacity: { duration: 0.15, delay: 0.15 },
+          }
+        }}
         transition={{
           y: { duration: 0.25, delay: CONTENT_DELAY, ease: "circOut" },
           opacity: { duration: 0.1, delay: CONTENT_DELAY },
         }}
-        className="w-full bg-black/50"
+        className="w-full"
       >
         {/* Image container with border and corner decorations */}
-        <div className="relative border border-b-0 border-yellow">
+        <div className="relative border border-b-0 border-yellow bg-black/25">
           {/* Corner decorations - top left */}
           <div className="absolute top-[4px] left-[4px] w-3 h-3 border-t-2 border-l-2 border-yellow" />
 
@@ -113,6 +128,7 @@ export default function Splash({ onContinue }: SplashProps) {
           onClick={onContinue}
           disabled={!typingComplete}
           className="btn-yellow-ghost w-full disabled:opacity-100"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
         >
           {/* Invisible text to maintain button height */}
           <span className="invisible" aria-hidden="true">{BUTTON_TEXT}</span>

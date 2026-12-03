@@ -22,9 +22,15 @@ export type AppState =
   | 'challenge-6'
   | 'results';
 
+export interface TeamMember {
+  name: string;
+  badgeNumber: string;
+  email: string;
+}
+
 export interface TeamData {
   teamName: string;
-  members: string[];
+  members: TeamMember[];
 }
 
 export interface SessionData {
@@ -147,7 +153,14 @@ export default function App() {
             aria-hidden="true"
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -50 }}
+            exit={{
+              opacity: 0,
+              y: -100,
+              transition: {
+                y: { duration: 0.25, delay: 0.3, ease: "circOut" },
+                opacity: { duration: 0.15, delay: 0.3 },
+              }
+            }}
             transition={{
               duration: 0.6,
               delay: 1.0, // bg text at 1s
