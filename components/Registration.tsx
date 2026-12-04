@@ -481,44 +481,36 @@ export default function Registration({ onComplete }: RegistrationProps) {
           {/* Typed button text */}
           <span className="absolute inset-0 flex items-center justify-center">
             {phase === 'welcome' ? (
-              // Welcome phase: show nothing until input phase, then type when active
-              typingPhase === 'input' ? (
-                isContinueActive ? (
-                  <>
-                    {typedContinueButton}
-                    {!continueButtonTypingComplete && (
-                      <span
-                        className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
-                        style={{
-                          backgroundColor: 'var(--primary-yellow)',
-                          verticalAlign: 'text-bottom',
-                        }}
-                      />
-                    )}
-                  </>
-                ) : (
-                  <span style={{ opacity: 0.5 }}>CONTINUE</span>
-                )
+              // Welcome phase: show nothing until active, then type
+              isContinueActive ? (
+                <>
+                  {typedContinueButton}
+                  {!continueButtonTypingComplete && (
+                    <span
+                      className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
+                      style={{
+                        backgroundColor: 'var(--primary-yellow)',
+                        verticalAlign: 'text-bottom',
+                      }}
+                    />
+                  )}
+                </>
               ) : null
             ) : (
-              // Members phase: show nothing until typing complete, then type when active
-              membersTypingComplete ? (
-                isStartActive ? (
-                  <>
-                    {typedStartButton}
-                    {!startButtonTypingComplete && (
-                      <span
-                        className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
-                        style={{
-                          backgroundColor: 'var(--primary-yellow)',
-                          verticalAlign: 'text-bottom',
-                        }}
-                      />
-                    )}
-                  </>
-                ) : (
-                  <span style={{ opacity: 0.5 }}>START MISSION</span>
-                )
+              // Members phase: show nothing until active, then type
+              isStartActive ? (
+                <>
+                  {typedStartButton}
+                  {!startButtonTypingComplete && (
+                    <span
+                      className="inline-block w-[0.6em] h-[1.1em] ml-[2px]"
+                      style={{
+                        backgroundColor: 'var(--primary-yellow)',
+                        verticalAlign: 'text-bottom',
+                      }}
+                    />
+                  )}
+                </>
               ) : null
             )}
           </span>
